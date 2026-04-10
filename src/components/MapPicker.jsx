@@ -1,18 +1,18 @@
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import { useEffect, useState } from "react";
 
-function LocationMarker({ setTempLocation }) {
-
-  const [position, setPosition] = useState(null);
+function LocationMarker({ tempLocation, setTempLocation }) {
 
   useMapEvents({
     click(e) {
-      setPosition(e.latlng);
-      setTempLocation(e.latlng);
+      setTempLocation({
+        lat: e.latlng.lat,
+        lng: e.latlng.lng
+      });
     }
   });
 
-  return position ? <Marker position={position} /> : null;
+  return tempLocation ? <Marker position={[tempLocation.lat, tempLocation.lng]} /> : null;
 }
 
 function MapPicker({ setLocation }) {
@@ -20,6 +20,7 @@ function MapPicker({ setLocation }) {
   const [tempLocation, setTempLocation] = useState(null);
   const [confirmedLocation, setConfirmedLocation] = useState(null);
   const [center, setCenter] = useState([20.5937, 78.9629]);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   useEffect(() => {
 
@@ -28,23 +29,24 @@ function MapPicker({ setLocation }) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
 
-          const coords = [
-            pos.coords.latitude,
-            pos.coords.longitude
-          ];
-
-          setCenter(coords);
-          setTempLocation({
+          const userLocation = {
             lat: pos.coords.latitude,
             lng: pos.coords.longitude
-          });
+          };
+
+          setCenter([userLocation.lat, userLocation.lng]);
+          setTempLocation(userLocation);
+          setMapLoaded(true);
 
         },
         () => {
-          console.log("Location permission denied");
+          console.log("Location permission denied, using default location");
+          setMapLoaded(true);
         }
       );
 
+    } else {
+      setMapLoaded(true);
     }
 
   }, []);
@@ -61,33 +63,37 @@ function MapPicker({ setLocation }) {
   return (
     <div>
 
-      <MapContainer
-        center={center}
-        zoom={15}
-        style={{ height: "350px", width: "100%" }}
-      >
+      {mapLoaded && (
+        <>
+          <MapContainer
+            center={center}
+            zoom={15}
+            style={{ height: "350px", width: "100%", borderRadius: "8px" }}
+          >
 
-        <TileLayer
-          attribution="&copy; OpenStreetMap"
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+            <TileLayer
+              attribution="&copy; OpenStreetMap"
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
 
-        <LocationMarker setTempLocation={setTempLocation} />
+            <LocationMarker tempLocation={tempLocation} setTempLocation={setTempLocation} />
 
-      </MapContainer>
+          </MapContainer>
 
-      <button onClick={confirmLocation} style={{marginTop:"10px"}}>
-        Confirm Location
-      </button>
+          <button onClick={confirmLocation} style={{ marginTop: "10px", padding: "8px 16px", cursor: "pointer" }}>
+            Confirm Location
+          </button>
 
-      {confirmedLocation && (
-        <p>
-          Selected Location:
-          <br/>
-          Lat: {confirmedLocation.lat}
-          <br/>
-          Lng: {confirmedLocation.lng}
-        </p>
+          {confirmedLocation && (
+            <p style={{ marginTop: "10px", fontSize: "14px" }}>
+              ✓ Selected Location:
+              <br/>
+              Lat: {confirmedLocation.lat.toFixed(6)}
+              <br/>
+              Lng: {confirmedLocation.lng.toFixed(6)}
+            </p>
+          )}
+        </>
       )}
 
     </div>
