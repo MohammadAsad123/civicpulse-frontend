@@ -7,4 +7,10 @@ const api = axios.create({
   }
 });
 
+export const getComplaint = (id) =>
+  api.get(`/complaints/${id}`);
+
+export const getComplaints = (limit = 10, offset = 0) =>
+  api.get(`/complaints?limit=${limit}&offset=${offset}`);
+
 export default api;

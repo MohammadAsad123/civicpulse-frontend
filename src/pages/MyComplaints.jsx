@@ -1,4 +1,24 @@
+import { useEffect, useState } from "react";
+import { getComplaints } from "../services/api";
+import ComplaintCard from "../components/ComplaintCard";
+
 function MyComplaints() {
+
+  const [complaints, setComplaints] = useState([]);
+
+  useEffect(() => {
+
+    fetchComplaints();
+
+  }, []);
+
+  const fetchComplaints = async () => {
+
+    const res = await getComplaints();
+
+    setComplaints(res.data);
+
+  };
 
   return (
 
@@ -6,7 +26,11 @@ function MyComplaints() {
 
       <h1>My Complaints</h1>
 
-      <p>List of complaints submitted by you.</p>
+      {complaints.map((c) => (
+
+        <ComplaintCard key={c.id} complaint={c} />
+
+      ))}
 
     </div>
 

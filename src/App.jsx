@@ -6,6 +6,7 @@ import NearbyComplaints from "./pages/NearbyComplaints";
 import MyComplaints from "./pages/MyComplaints";
 import DashboardHome from "./pages/dashboard/DashboardHome";
 import CityStats from "./pages/dashboard/CityStats";
+import ComplaintDetail from "./pages/ComplaintDetail";
 
 function App() {
 
@@ -28,6 +29,8 @@ function App() {
           <Route path="/dashboard" element={<DashboardHome />} />
 
           <Route path="/dashboard/city" element={<CityStats />} />
+
+          <Route path="/complaint" element={<ComplaintDetail />} />
 
         </Routes>
 

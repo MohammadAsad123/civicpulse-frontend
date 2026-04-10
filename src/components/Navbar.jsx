@@ -23,6 +23,8 @@ function Navbar() {
 
         <Link to="/dashboard" style={{color:"white"}}>Dashboard</Link>
 
+        <Link to="/my-complaints" style={{color:"white"}}>My Complaints</Link>
+
       </div>
 
     </nav>
